@@ -12,7 +12,8 @@
     "astro": "astro",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "resume": "node scripts/resume.ts"
+    "resume": "node scripts/resume.ts",
+    "og-images": "node scripts/og-images.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.1",

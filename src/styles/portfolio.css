@@ -182,9 +182,11 @@ main > section { scroll-margin-top: 80px; }
 .job-wins li { position: relative; padding-left: 20px; color: var(--ink-2); font-size: 16px; }
 .job-wins li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 9px; height: 2px; background: var(--accent); }
 .job-tech { margin: 16px 0 0; font-size: 14px; color: var(--ink-3); }
+.job-links { margin: 14px 0 0; font-size: 15px; }
+.job-links a:hover { color: var(--accent); }
 .creds { margin: 40px 0 0; font-size: 15px; color: var(--ink-3); max-width: 60ch; }
-.creds a { color: var(--ink); font-weight: 560; display: inline-flex; align-items: center; gap: 6px; }
-.creds a:hover .ico { transform: translate(2px, -2px); }
+.creds a, .job-links a { color: var(--ink); font-weight: 560; display: inline-flex; align-items: center; gap: 6px; }
+.creds a:hover .ico, .job-links a:hover .ico { transform: translate(2px, -2px); }
 
 /* work */
 .feature { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 36px; align-items: start; }
@@ -325,6 +327,37 @@ main > section { scroll-margin-top: 80px; }
 .btn:disabled { opacity: 0.6; cursor: default; }
 .form-status { font-size: 15px; color: var(--ink-2); }
 .form-status.is-error { color: #f0a08a; }
+
+/* ── case study: one column of long-form text; see layouts/CaseStudy.astro ── */
+main.cs {
+  display: block; max-width: 720px; margin: 0 auto;
+  padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.cs-back a { font-stretch: 125%; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+.cs-back .arrow { color: var(--ink-3); font-stretch: 100%; font-weight: 400; }
+.cs-back a:hover .arrow { color: var(--accent); }
+.cs-head { margin: 72px 0 56px; }
+.cs-context { margin: 0 0 14px; font-size: 15px; font-weight: 500; color: var(--ink-3); }
+.cs-head h1 {
+  margin: 0; font-stretch: 118%; font-weight: 680; letter-spacing: -0.03em; line-height: 1.05;
+  font-size: clamp(32px, 5vw, 48px); text-wrap: balance;
+}
+.cs-glance { margin: 24px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-glance li { padding: 4px 10px; border-radius: var(--r); background: var(--surface); color: var(--ink-2); font-size: 14px; }
+.cs-body { color: var(--ink-2); overflow-wrap: break-word; }
+.cs-body h2 { margin: 56px 0 14px; color: var(--ink); font-stretch: 112%; font-size: 24px; font-weight: 660; letter-spacing: -0.015em; line-height: 1.2; }
+.cs-body h3 { margin: 32px 0 8px; color: var(--ink); font-size: 18px; font-weight: 620; }
+.cs-body p, .cs-body ul, .cs-body ol { margin: 0 0 18px; }
+.cs-body ul, .cs-body ol { padding-left: 1.3em; }
+.cs-body li { margin-bottom: 6px; }
+.cs-body li::marker { color: var(--accent); }
+.cs-body strong { color: var(--ink); font-weight: 600; }
+.cs-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+.cs-body a:hover { color: var(--accent); }
+.cs-foot { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--surface-2); display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 560; }
+.cs-foot a:hover { color: var(--accent); }
 
 .colophon { font-size: 14px; color: var(--ink-3); max-width: 52ch; }
 .colophon p { margin: 0 0 6px; }

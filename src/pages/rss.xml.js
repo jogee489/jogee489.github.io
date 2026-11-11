@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import rss from '@astrojs/rss';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { projectUrl } from '../data/projects';
 
 export async function GET(context) {
 	const projects = await getCollection('projects');
@@ -10,7 +11,7 @@ export async function GET(context) {
 		site: context.site,
 		items: projects.map((project) => ({
 			...project.data,
-			link: `/projects/${project.id}/`,
+			link: projectUrl(project.data),
 		})),
 	});
 }

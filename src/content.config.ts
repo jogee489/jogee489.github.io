@@ -43,4 +43,18 @@ const projects = defineCollection({
 		}),
 });
 
-export const collections = { blog, projects };
+// Long-form write-ups, each served at /case-studies/<file name>/
+const caseStudies = defineCollection({
+	loader: glob({ base: './src/content/case-studies', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		// meta description and link preview text
+		description: z.string(),
+		// the role and dates shown above the title
+		context: z.string(),
+		// short facts shown under the title, for readers who skim
+		glance: z.array(z.string()),
+	}),
+});
+
+export const collections = { blog, projects, caseStudies };
