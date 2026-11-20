@@ -1,6 +1,6 @@
 // The repo strip under "Everything else on GitHub": it drifts on its own, scrolls by hand
 // (arrows, mouse drag, trackpad) and enlarges the card under the pointer.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const repo = (name: string) => ({
   name, full_name: `jogee489/${name}`, html_url: `https://github.com/jogee489/${name}`, fork: false, default_branch: 'main',
@@ -25,6 +25,14 @@ const sizes = (page: Page) => strip(page).evaluate(el => {
   const pitch = b.offsetLeft - a.offsetLeft;
   return { pitch, span: pitch * (el.querySelectorAll('.repo').length / 3) };
 });
+
+/** Moves the pointer onto a card as it is now. hover() waits for its target to hold still, and
+    while the strip drifts it retries by scrolling the page to the card again, which can move the
+    whole page and leave earlier measurements stale. */
+async function pointAt(page: Page, card: Locator) {
+  const b = (await card.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+}
 
 // With reduced motion the strip doesn't drift and the arrows jump, so positions are exact
 test.describe('without motion', () => {
@@ -78,32 +86,41 @@ test('the strip drifts on its own and stops under the pointer', async ({ page })
   // Headless software rendering manages only a few frames a second, so allow it time
   await expect.poll(() => scrollLeft(page), { timeout: 15_000 }).toBeGreaterThan(a + 2);
 
-  await page.locator('.repo:not([aria-hidden])').nth(1).hover();
+  await pointAt(page, page.locator('.repo:not([aria-hidden])').nth(1));
   await page.waitForTimeout(300);
   const b = await scrollLeft(page);
   await page.waitForTimeout(1500);
   expect(await scrollLeft(page)).toBe(b);
 });
 
-test('the hovered card gets bigger and stays inside the strip', async ({ page }) => {
-  await load(page);
-  const box = (await strip(page).boundingBox())!;
-  const cards = page.locator('.repo');
-  const small = (await cards.first().boundingBox())!;
+test('a hovered card at the faded edge grows away from it and stays inside the strip', async ({ page }) => {
+  // Without motion the strip holds still, so the card can be placed exactly
+  await load(page, MANY, true);
+  // A card in the middle copy, scrolled so its right side sits just inside the faded edge
+  const i = MANY.length + 5;
+  await strip(page).evaluate((el, i) => {
+    const c = el.querySelectorAll<HTMLElement>('.repo')[i];
+    el.scrollLeft = c.offsetLeft + c.offsetWidth - el.clientWidth + 4;
+  }, i);
+  const card = page.locator('.repo').nth(i);
+  // How far each side of the card is from the same side of the strip, measured in one go so a
+  // page scroll can't skew it; positive means outside the strip
+  const overhang = () => page.evaluate(i => {
+    const s = document.querySelector('#repo-strip')!.getBoundingClientRect();
+    const c = document.querySelectorAll('.repo')[i].getBoundingClientRect();
+    return { top: s.top - c.top, right: c.right - s.right, bottom: c.bottom - s.bottom };
+  }, i);
+  const before = await overhang();
 
-  // The last card that is fully in view, right against the faded edge
-  const edge = await strip(page).evaluate(el => {
-    const right = el.scrollLeft + el.clientWidth;
-    const all = [...el.querySelectorAll<HTMLElement>('.repo')];
-    return all.findLastIndex(c => c.offsetLeft + c.offsetWidth <= right);
-  });
-  await cards.nth(edge).hover();
-  const width = async () => (await cards.nth(edge).boundingBox())!.width;
-  await expect.poll(async () => (await width()) / small.width, { timeout: 20_000 }).toBeCloseTo(1.3, 2);
-  const big = (await cards.nth(edge).boundingBox())!;
-  expect(big.x + big.width).toBeLessThanOrEqual(box.x + box.width + 1);
-  expect(big.y).toBeGreaterThanOrEqual(box.y - 1);
-  expect(big.y + big.height).toBeLessThanOrEqual(box.y + box.height + 1);
+  await pointAt(page, card);
+  const grown = () => card.evaluate(c => c.getBoundingClientRect().width / c.offsetWidth);
+  await expect.poll(grown).toBeCloseTo(1.3, 2);
+
+  const after = await overhang();
+  // It grows to the left, into view, instead of further under the fade
+  expect(after.right).toBeLessThanOrEqual(before.right + 1);
+  expect(after.top).toBeLessThanOrEqual(1);
+  expect(after.bottom).toBeLessThanOrEqual(1);
 });
 
 test('a short list sits still and shows each repo once', async ({ page }) => {
