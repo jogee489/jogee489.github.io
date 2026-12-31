@@ -5,6 +5,7 @@ import Console from '../components/Console.astro';
 import Contact from '../components/Contact.astro';
 import DeskIntro from '../components/DeskIntro.astro';
 import Experience from '../components/Experience.astro';
+import PageTurn from '../components/PageTurn.astro';
 import Projects from '../components/Projects.astro';
 import RepoMarquee from '../components/RepoMarquee';
 import Side from '../components/Side.astro';
@@ -49,6 +50,13 @@ const shellProjects = projects.map(p => ({
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Red+Hat+Mono:wght@400;500&display=swap"
     />
+    <PageTurn />
+    {/* in-page links scroll smoothly from the first click or key press; see html.smooth in portfolio.css */}
+    <script is:inline>
+      for (const type of ['pointerdown', 'keydown']) {
+        addEventListener(type, () => document.documentElement.classList.add('smooth'), { capture: true, once: true });
+      }
+    </script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">

@@ -1,0 +1,23 @@
+---
+// Turns the page between the main page and a case study: forward going into a case study, back
+// coming out of one, whether by a link or the browser's Back button. It marks which way the
+// browser's cross-document view transition goes; the slide itself is in portfolio.css. Any other
+// navigation skips the transition. Browsers without view transitions just change page, and Chrome
+// may drop one while the main page's 3D desk starts up; either way the page simply changes.
+// Inline and in <head>, so the listener is in place before the new page is first shown.
+---
+
+<script is:inline>
+  addEventListener('pagereveal', e => {
+    const vt = e.viewTransition;
+    if (!vt) return;
+    const study = url => !!url && new URL(url).pathname.startsWith('/case-studies/');
+    // Without the Navigation API (older Safari) the referrer stands in; it can't tell where the
+    // Back button came from, so that case just changes page
+    const a = window.navigation && navigation.activation;
+    const from = study(a ? a.from && a.from.url : document.referrer);
+    const to = study(a ? a.entry.url : location.href);
+    if (vt.types && to !== from) vt.types.add(to ? 'forward' : 'back');
+    else vt.skipTransition();
+  });
+</script>

@@ -22,7 +22,11 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--ground); }
+html { background: var(--ground); }
+/* In-page links glide, but only from the visitor's first click or key press (index.astro adds the
+   class): arriving at /#experience, from the case study's back link, lands there instead of
+   scrolling down from the top */
+html.smooth { scroll-behavior: smooth; }
 html.locked { overflow: hidden; }
 body {
   margin: 0;
@@ -96,7 +100,7 @@ kbd {
   .hint { margin-top: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html.smooth { scroll-behavior: auto; }
   .scene { height: 100svh; }
 }
 .no-gl .scene { height: auto; }
@@ -384,6 +388,25 @@ main.cs {
   .projects .s { text-align: left; }
   .form { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ── page turn between the main page and a case study; PageTurn.astro sets the direction ── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 420ms; animation-timing-function: var(--ease-out); animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+/* forward: the case study slides in over the main page, which eases back and dims */
+:active-view-transition-type(forward)::view-transition-old(root) { animation-name: turn-sink; }
+:active-view-transition-type(forward)::view-transition-new(root) { animation-name: turn-in; box-shadow: -24px 0 48px rgb(0 0 0 / 0.5); }
+/* back: the case study slides away to the right, uncovering the main page */
+:active-view-transition-type(back)::view-transition-old(root) { animation-name: turn-out; z-index: 1; box-shadow: -24px 0 48px rgb(0 0 0 / 0.5); }
+:active-view-transition-type(back)::view-transition-new(root) { animation-name: turn-rise; }
+@keyframes turn-in   { from { transform: translateX(100%); } }
+@keyframes turn-out  { to   { transform: translateX(100%); } }
+@keyframes turn-sink { to   { transform: translateX(-25%); opacity: 0.4; } }
+@keyframes turn-rise { from { transform: translateX(-25%); opacity: 0.4; } }
 
 /* ── console: full screen, styled as the monitor's own display ── */
 .console {

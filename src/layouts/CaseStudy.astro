@@ -1,6 +1,7 @@
 ---
 // A long-form write-up in the main page's style: one readable column, back to the main page at both ends
 import type { CollectionEntry } from 'astro:content';
+import PageTurn from '../components/PageTurn.astro';
 import '../styles/portfolio.css';
 
 // image: the link preview card, drawn by scripts/og-images.ts
@@ -35,6 +36,7 @@ const pageTitle = `${title} · JJ Dorko`;
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Red+Hat+Mono:wght@400;500&display=swap"
     />
+    <PageTurn />
   </head>
   <body>
     <a class="skip" href="#case">Skip to content</a>
